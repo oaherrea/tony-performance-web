@@ -1,32 +1,32 @@
 <?php
 // Rutinas — listado de todas las rutinas asignadas
-$ruta = "../../";
-require $ruta . "config.php";
-require $ruta . "conexion.php";
-require $ruta . "includes/soloAdmin.php";
-require $ruta . "includes/funciones.php";
+$ruta = '../../';
+require $ruta . 'config.php';
+require $ruta . 'conexion.php';
+require $ruta . 'includes/soloAdmin.php';
+require $ruta . 'includes/funciones.php';
 
-$buscar = valorGet("q");
+$buscar = valorGet('q');
 
-$sql = "SELECT r.id, r.nombre, r.objetivo, r.fecha_asignacion, u.nombre AS cliente, COUNT(re.id) AS ejercicios
+$sql = 'SELECT r.id, r.nombre, r.objetivo, r.fecha_asignacion, u.nombre AS cliente, COUNT(re.id) AS ejercicios
         FROM rutinas r
         JOIN clientes c ON c.id = r.cliente_id
         JOIN usuarios u ON u.id = c.usuario_id
-        LEFT JOIN rutina_ejercicios re ON re.rutina_id = r.id";
+        LEFT JOIN rutina_ejercicios re ON re.rutina_id = r.id';
 $parametros = [];
-if ($buscar != "") {
-    $sql .= " WHERE u.nombre LIKE ? OR r.nombre LIKE ?";
+if ($buscar != '') {
+    $sql .= ' WHERE u.nombre LIKE ? OR r.nombre LIKE ?';
     $parametros = ["%$buscar%", "%$buscar%"];
 }
-$sql .= " GROUP BY r.id, r.nombre, r.objetivo, r.fecha_asignacion, u.nombre ORDER BY r.fecha_asignacion DESC, r.id DESC";
+$sql .= ' GROUP BY r.id, r.nombre, r.objetivo, r.fecha_asignacion, u.nombre ORDER BY r.fecha_asignacion DESC, r.id DESC';
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($parametros);
 $rutinas = $stmt->fetchAll();
 
-$tituloPagina = "Rutinas";
-$menuActivo = "rutinas";
-include $ruta . "includes/header.php";
+$tituloPagina = 'Rutinas';
+$menuActivo = 'rutinas';
+include $ruta . 'includes/header.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
@@ -39,7 +39,7 @@ include $ruta . "includes/header.php";
 
 <form method="GET" class="row g-2 mb-3">
     <div class="col-sm-8 col-md-5">
-        <input type="text" name="q" class="form-control" placeholder="Buscar por cliente o rutina" value="<?php echo htmlspecialchars($buscar); ?>">
+        <input type="text" name="q" class="form-control" placeholder="Buscar por cliente o rutina" value="<?= htmlspecialchars($buscar) ?>">
     </div>
     <div class="col-auto"><button type="submit" class="btn btn-outline-primary">Buscar</button></div>
 </form>
@@ -49,28 +49,29 @@ include $ruta . "includes/header.php";
         <table class="table table-hover align-middle">
             <thead><tr><th>Rutina</th><th>Cliente</th><th>Objetivo</th><th>Asignada</th><th>Ejercicios</th><th class="text-end">Acciones</th></tr></thead>
             <tbody>
-                <?php if (count($rutinas) == 0) { ?>
+                <?php if (count($rutinas) == 0): ?>
                     <tr><td colspan="6" class="text-center text-muted py-4">No hay rutinas.</td></tr>
-                <?php } ?>
-                <?php foreach ($rutinas as $r) { ?>
+                <?php endif; ?>
+                <?php foreach ($rutinas as $r): ?>
                     <tr>
-                        <td class="fw-semibold"><?php echo htmlspecialchars($r["nombre"]); ?></td>
-                        <td><?php echo htmlspecialchars($r["cliente"]); ?></td>
-                        <td class="text-muted"><?php echo htmlspecialchars($r["objetivo"]); ?></td>
-                        <td><?php echo fecha($r["fecha_asignacion"]); ?></td>
-                        <td><?php echo (int) $r["ejercicios"]; ?></td>
+                        <td class="fw-bold"><?= htmlspecialchars($r['nombre']) ?></td>
+                        <td><?= htmlspecialchars($r['cliente']) ?></td>
+                        <td class="text-muted"><?= htmlspecialchars($r['objetivo']) ?></td>
+                        <td><?= fecha($r['fecha_asignacion']) ?></td>
+                        <td><?= (int) $r['ejercicios'] ?></td>
                         <td class="text-end text-nowrap">
-                            <a href="ver.php?id=<?php echo (int) $r["id"]; ?>" class="btn btn-outline-secondary btn-sm">Ver</a>
+                            <a href="ver.php?id=<?= (int) $r['id'] ?>" class="btn btn-outline-secondary btn-sm">Ver</a>
+                            <a href="formulario.php?id=<?= (int) $r['id'] ?>" class="btn btn-outline-primary btn-sm">Modificar</a>
                             <form action="eliminar.php" method="POST" class="d-inline form-eliminar" data-mensaje="¿Eliminar esta rutina?">
-                                <input type="hidden" name="id" value="<?php echo (int) $r["id"]; ?>">
+                                <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
                                 <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
                             </form>
                         </td>
                     </tr>
-                <?php } ?>
+                <?php endforeach; ?>
             </tbody>
         </table>
     </div>
 </div>
 
-<?php include $ruta . "includes/footer.php"; ?>
+<?php include $ruta . 'includes/footer.php'; ?>
