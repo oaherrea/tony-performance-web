@@ -5,43 +5,41 @@
 //   $tituloPagina -> título de la pestaña
 //   $menuActivo   -> opción del menú que se resalta
 if (!isset($ruta)) {
-    $ruta = "";
+    $ruta = '';
 }
 if (!isset($tituloPagina)) {
-    $tituloPagina = "Tony Performance Center";
+    $tituloPagina = 'Tony Performance Center';
 }
 if (!isset($menuActivo)) {
-    $menuActivo = "";
+    $menuActivo = '';
 }
 
-$rolActual = isset($_SESSION["rol"]) ? $_SESSION["rol"] : "";
+$rolActual = $_SESSION['rol'] ?? '';
 
 // Opciones del menú según el rol: clave => [texto, página]
 $menu = [];
-if ($rolActual == "administrador") {
+if ($rolActual == 'administrador') {
     $menu = [
-        "dashboard"  => ["Dashboard",   "admin/index.php"],
-        "clientes"   => ["Clientes",    "admin/clientes/index.php"],
-        "membresias" => ["Membresías",  "admin/membresias/index.php"],
-        "pagos"      => ["Pagos",       "admin/pagos/index.php"],
-        "tipos"      => ["Planes",      "admin/tipos/index.php"],
-        "ejercicios" => ["Ejercicios",  "admin/ejercicios/index.php"],
-        "rutinas"    => ["Rutinas",     "admin/rutinas/index.php"],
-        "usuarios"   => ["Usuarios",    "admin/usuarios/index.php"]
+        'dashboard'  => ['Inicio',      'admin/index.php'],
+        'clientes'   => ['Clientes',    'admin/clientes/index.php'],
+        'membresias' => ['Membresías',  'admin/membresias/index.php'],
+        'pagos'      => ['Pagos',       'admin/pagos/index.php'],
+        'tipos'      => ['Planes',      'admin/tipos/index.php'],
+        'ejercicios' => ['Ejercicios',  'admin/ejercicios/index.php'],
+        'rutinas'    => ['Rutinas',     'admin/rutinas/index.php'],
+        'usuarios'   => ['Usuarios',    'admin/usuarios/index.php']
     ];
-} elseif ($rolActual == "cliente") {
+} elseif ($rolActual == 'cliente') {
     $menu = [
-        "inicio"     => ["Inicio",       "cliente/index.php"],
-        "membresia"  => ["Mi membresía", "cliente/membresia.php"],
-        "pagos"      => ["Mis pagos",    "cliente/pagos.php"],
-        "rutinas"    => ["Mis rutinas",  "cliente/rutinas.php"]
+        'inicio'     => ['Inicio',       'cliente/index.php'],
+        'membresia'  => ['Mi membresía', 'cliente/membresia.php'],
+        'pagos'      => ['Mis pagos',    'cliente/pagos.php'],
+        'rutinas'    => ['Mis rutinas',  'cliente/rutinas.php']
     ];
 } else {
-    // Visitante (sin iniciar sesión)
-    $menu = [
-        "inicio" => ["Inicio", "index.php"],
-        "planes" => ["Planes", "index.php#planes"]
-    ];
+    // Visitante (sin iniciar sesión): sin opciones de menú, solo el botón "Iniciar sesión".
+    // La página principal ya muestra los planes y el logo lleva al inicio.
+    $menu = [];
 }
 ?>
 <!DOCTYPE html>
@@ -50,15 +48,17 @@ if ($rolActual == "administrador") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo htmlspecialchars($tituloPagina); ?> | Tony Performance Center</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="<?php echo $ruta; ?>css/estilos.css">
+    <title><?= htmlspecialchars($tituloPagina) ?> | Tony Performance Center</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC"
+          crossorigin="anonymous">
+    <link rel="stylesheet" href="<?= $ruta ?>css/estilos.css">
 </head>
 
 <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark barra-principal">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="<?php echo $ruta . "index.php"; ?>">
+            <a class="navbar-brand fw-bold" href="<?= $ruta . 'index.php' ?>">
                 <span class="marca-icono">TONY</span> <span class="marca-sub">PERFORMANCE CENTER</span>
             </a>
 
@@ -68,23 +68,29 @@ if ($rolActual == "administrador") {
 
             <div class="collapse navbar-collapse" id="menu">
                 <ul class="navbar-nav me-auto ms-lg-4">
-                    <?php foreach ($menu as $clave => $opcion) { ?>
+                    <?php foreach ($menu as $clave => $opcion): ?>
                         <li class="nav-item">
-                            <a class="nav-link <?php echo $menuActivo == $clave ? 'active' : ''; ?>"
-                                href="<?php echo $ruta . $opcion[1]; ?>"><?php echo $opcion[0]; ?></a>
+                            <a class="nav-link <?= $menuActivo == $clave ? 'active' : '' ?>"
+                                href="<?= $ruta . $opcion[1] ?>"><?= $opcion[0] ?></a>
                         </li>
-                    <?php } ?>
+                    <?php endforeach; ?>
                 </ul>
 
-                <?php if ($rolActual != "") { ?>
-                    <span class="navbar-text ms-lg-3 me-3">
-                        <?php echo htmlspecialchars($_SESSION["nombre"]); ?>
-                        <small class="text-secondary d-none d-xxl-inline">(<?php echo htmlspecialchars($rolActual); ?>)</small>
-                    </span>
-                    <a class="btn btn-outline-light btn-sm" href="<?php echo $ruta; ?>logout.php">Salir</a>
-                <?php } else { ?>
-                    <a class="btn btn-primary btn-sm" href="<?php echo $ruta; ?>login.php">Iniciar sesión</a>
-                <?php } ?>
+                <?php if ($rolActual != ''): ?>
+                    <!-- Al pulsar el nombre se abre un pequeño menú con la opción de cambiar la contraseña -->
+                    <div class="dropdown ms-lg-3 me-3">
+                        <a class="nav-link dropdown-toggle px-0 text-light" href="#" role="button" data-bs-toggle="dropdown">
+                            <?= htmlspecialchars($_SESSION['nombre']) ?>
+                            <small class="text-secondary d-none d-xxl-inline">(<?= htmlspecialchars($rolActual) ?>)</small>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a class="dropdown-item" href="<?= $ruta ?>cambiarClave.php">Cambiar contraseña</a></li>
+                        </ul>
+                    </div>
+                    <a class="btn btn-outline-light btn-sm" href="<?= $ruta ?>logout.php">Salir</a>
+                <?php else: ?>
+                    <a class="btn btn-primary btn-sm" href="<?= $ruta ?>login.php">Iniciar sesión</a>
+                <?php endif; ?>
             </div>
         </div>
     </nav>
@@ -92,20 +98,20 @@ if ($rolActual == "administrador") {
     <main class="container py-4 flex-grow-1">
         <?php
         // Avisos de una sola vez (se guardan en la sesión antes de redirigir)
-        if (isset($_SESSION["mensaje"])) { ?>
+        if (isset($_SESSION['mensaje'])): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
-                <?php echo htmlspecialchars($_SESSION["mensaje"]); ?>
+                <?= htmlspecialchars($_SESSION['mensaje']) ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php
-            unset($_SESSION["mensaje"]);
-        }
-        if (isset($_SESSION["error"])) { ?>
+            unset($_SESSION['mensaje']);
+        endif;
+        if (isset($_SESSION['error'])): ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <?php echo htmlspecialchars($_SESSION["error"]); ?>
+                <?= htmlspecialchars($_SESSION['error']) ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php
-            unset($_SESSION["error"]);
-        }
+            unset($_SESSION['error']);
+        endif;
         ?>
