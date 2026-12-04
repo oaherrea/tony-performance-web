@@ -1,31 +1,31 @@
 <?php
-// Dashboard del administrador
-$ruta = "../";
-require $ruta . "config.php";
-require $ruta . "conexion.php";
-require $ruta . "includes/soloAdmin.php";
-require $ruta . "includes/funciones.php";
+// Inicio del administrador (resumen del gimnasio)
+$ruta = '../';
+require $ruta . 'config.php';
+require $ruta . 'conexion.php';
+require $ruta . 'includes/soloAdmin.php';
+require $ruta . 'includes/funciones.php';
 
 // Todos los clientes con el último día de acceso que tienen pagado
-$clientes = $pdo->query("SELECT c.id, u.nombre, MAX(m.fecha_fin) AS ultima_fin
+$clientes = $pdo->query('SELECT c.id, u.nombre, MAX(m.fecha_fin) AS ultima_fin
                          FROM clientes c
                          JOIN usuarios u ON u.id = c.usuario_id
                          LEFT JOIN membresias m ON m.cliente_id = c.id
                          GROUP BY c.id, u.nombre
-                         ORDER BY u.nombre")->fetchAll();
+                         ORDER BY u.nombre')->fetchAll();
 
 $totalClientes = count($clientes);
 $vigentes = 0;
 $porVencer = [];
 $vencidas = [];
 foreach ($clientes as $c) {
-    $estado = estadoCliente($c["ultima_fin"]);
-    if ($estado == "activa") {
+    $estado = estadoCliente($c['ultima_fin']);
+    if ($estado == 'activa') {
         $vigentes++;
-    } elseif ($estado == "por vencer") {
+    } elseif ($estado == 'por vencer') {
         $vigentes++;
         $porVencer[] = $c;
-    } elseif ($estado == "vencida") {
+    } elseif ($estado == 'vencida') {
         $vencidas[] = $c;
     }
 }
@@ -42,50 +42,50 @@ $meses = $pdo->query("SELECT DATE_FORMAT(fecha_pago, '%Y-%m') AS mes, SUM(monto)
                       ORDER BY mes")->fetchAll();
 $maximo = 1;
 foreach ($meses as $m) {
-    if ($m["total"] > $maximo) {
-        $maximo = $m["total"];
+    if ($m['total'] > $maximo) {
+        $maximo = $m['total'];
     }
 }
 
 // Últimos 5 pagos
-$ultimosPagos = $pdo->query("SELECT p.monto, p.metodo, p.fecha_pago, u.nombre, t.nombre AS plan
+$ultimosPagos = $pdo->query('SELECT p.monto, p.metodo, p.fecha_pago, u.nombre, t.nombre AS plan
                              FROM pagos p
                              JOIN membresias m ON m.id = p.membresia_id
                              JOIN clientes c ON c.id = m.cliente_id
                              JOIN usuarios u ON u.id = c.usuario_id
                              JOIN tipos_membresia t ON t.id = m.tipo_membresia_id
                              ORDER BY p.fecha_pago DESC, p.id DESC
-                             LIMIT 5")->fetchAll();
+                             LIMIT 5')->fetchAll();
 
-$tituloPagina = "Dashboard";
-$menuActivo = "dashboard";
-include $ruta . "includes/header.php";
+$tituloPagina = 'Inicio';
+$menuActivo = 'dashboard';
+include $ruta . 'includes/header.php';
 ?>
 
 <div class="mb-4">
-    <h1 class="titulo-pagina">Dashboard</h1>
-    <p class="text-muted mb-0">Resumen del gimnasio al <?php echo date("d/m/Y"); ?></p>
+    <h1 class="titulo-pagina">Inicio</h1>
+    <p class="text-muted mb-0">Resumen del gimnasio al <?= date('d/m/Y') ?></p>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <div class="tarjeta indicador borde-naranja">
-            <div><div class="numero"><?php echo $totalClientes; ?></div><div class="text-muted small">Clientes registrados</div></div>
+            <div><div class="numero"><?= $totalClientes ?></div><div class="text-muted small">Clientes registrados</div></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="tarjeta indicador borde-verde">
-            <div><div class="numero"><?php echo $vigentes; ?></div><div class="text-muted small">Con membresía vigente</div></div>
+            <div><div class="numero"><?= $vigentes ?></div><div class="text-muted small">Con membresía vigente</div></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="tarjeta indicador borde-amarillo">
-            <div><div class="numero"><?php echo count($porVencer); ?></div><div class="text-muted small">Por vencer (7 días)</div></div>
+            <div><div class="numero"><?= count($porVencer) ?></div><div class="text-muted small">Por vencer (7 días)</div></div>
         </div>
     </div>
     <div class="col-6 col-lg-3">
         <div class="tarjeta indicador borde-rojo">
-            <div><div class="numero"><?php echo count($vencidas); ?></div><div class="text-muted small">Con membresía vencida</div></div>
+            <div><div class="numero"><?= count($vencidas) ?></div><div class="text-muted small">Con membresía vencida</div></div>
         </div>
     </div>
 </div>
@@ -95,21 +95,21 @@ include $ruta . "includes/header.php";
         <div class="tarjeta h-100">
             <div class="tarjeta-encabezado">
                 <span>Ingresos de los últimos 6 meses</span>
-                <span class="badge text-bg-light">Este mes: <?php echo colones($ingresoMes); ?></span>
+                <span class="badge bg-light text-dark">Este mes: <?= colones($ingresoMes) ?></span>
             </div>
             <div class="tarjeta-cuerpo">
-                <?php if (count($meses) == 0) { ?>
+                <?php if (count($meses) == 0): ?>
                     <p class="text-muted mb-0">Todavía no hay pagos registrados.</p>
-                <?php } ?>
-                <?php foreach ($meses as $m) { ?>
+                <?php endif; ?>
+                <?php foreach ($meses as $m): ?>
                     <div class="d-flex align-items-center mb-2">
-                        <div style="width: 80px;" class="small text-muted"><?php echo date("m/Y", strtotime($m["mes"] . "-01")); ?></div>
+                        <div style="width: 80px;" class="small text-muted"><?= date('m/Y', strtotime($m['mes'] . '-01')) ?></div>
                         <div class="progress flex-grow-1" style="height: 22px;">
-                            <div class="progress-bar" style="width: <?php echo round($m["total"] / $maximo * 100); ?>%; background-color: var(--naranja);"></div>
+                            <div class="progress-bar" style="width: <?= round($m['total'] / $maximo * 100) ?>%; background-color: var(--naranja);"></div>
                         </div>
-                        <div style="width: 100px;" class="text-end fw-bold small"><?php echo colones($m["total"]); ?></div>
+                        <div style="width: 100px;" class="text-end fw-bold small"><?= colones($m['total']) ?></div>
                     </div>
-                <?php } ?>
+                <?php endforeach; ?>
             </div>
         </div>
     </div>
@@ -121,15 +121,15 @@ include $ruta . "includes/header.php";
                 <a href="pagos/index.php" class="btn btn-outline-primary btn-sm">Ver todos</a>
             </div>
             <ul class="list-group list-group-flush">
-                <?php foreach ($ultimosPagos as $p) { ?>
+                <?php foreach ($ultimosPagos as $p): ?>
                     <li class="list-group-item d-flex justify-content-between align-items-center">
                         <div>
-                            <div class="fw-semibold"><?php echo htmlspecialchars($p["nombre"]); ?></div>
-                            <small class="text-muted"><?php echo htmlspecialchars($p["plan"]); ?> · <?php echo fecha($p["fecha_pago"]); ?></small>
+                            <div class="fw-bold"><?= htmlspecialchars($p['nombre']) ?></div>
+                            <small class="text-muted"><?= htmlspecialchars($p['plan']) ?> · <?= fecha($p['fecha_pago']) ?></small>
                         </div>
-                        <strong><?php echo colones($p["monto"]); ?></strong>
+                        <strong><?= colones($p['monto']) ?></strong>
                     </li>
-                <?php } ?>
+                <?php endforeach; ?>
             </ul>
         </div>
     </div>
@@ -142,17 +142,17 @@ include $ruta . "includes/header.php";
             <table class="table align-middle">
                 <thead><tr><th>Cliente</th><th>Vence</th><th></th></tr></thead>
                 <tbody>
-                    <?php if (count($porVencer) == 0) { ?>
+                    <?php if (count($porVencer) == 0): ?>
                         <tr><td colspan="3" class="text-muted">Ningún cliente por vencer.</td></tr>
-                    <?php } ?>
-                    <?php foreach ($porVencer as $c) { ?>
+                    <?php endif; ?>
+                    <?php foreach ($porVencer as $c): ?>
                         <tr>
-                            <td class="fw-semibold"><?php echo htmlspecialchars($c["nombre"]); ?></td>
-                            <td><?php echo fecha($c["ultima_fin"]); ?>
-                                <small class="text-muted d-block">en <?php echo diasRestantes($c["ultima_fin"]); ?> día(s)</small></td>
-                            <td class="text-end"><a class="btn btn-primary btn-sm" href="membresias/formulario.php?cliente_id=<?php echo (int) $c["id"]; ?>">Renovar</a></td>
+                            <td class="fw-bold"><?= htmlspecialchars($c['nombre']) ?></td>
+                            <td><?= fecha($c['ultima_fin']) ?>
+                                <small class="text-muted d-block">en <?= diasRestantes($c['ultima_fin']) ?> día(s)</small></td>
+                            <td class="text-end"><a class="btn btn-primary btn-sm" href="membresias/formulario.php?cliente_id=<?= (int) $c['id'] ?>">Renovar</a></td>
                         </tr>
-                    <?php } ?>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
@@ -164,20 +164,20 @@ include $ruta . "includes/header.php";
             <table class="table align-middle">
                 <thead><tr><th>Cliente</th><th>Venció</th><th></th></tr></thead>
                 <tbody>
-                    <?php if (count($vencidas) == 0) { ?>
+                    <?php if (count($vencidas) == 0): ?>
                         <tr><td colspan="3" class="text-muted">Ningún cliente con membresía vencida.</td></tr>
-                    <?php } ?>
-                    <?php foreach ($vencidas as $c) { ?>
+                    <?php endif; ?>
+                    <?php foreach ($vencidas as $c): ?>
                         <tr>
-                            <td class="fw-semibold"><?php echo htmlspecialchars($c["nombre"]); ?></td>
-                            <td><?php echo fecha($c["ultima_fin"]); ?></td>
-                            <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="membresias/formulario.php?cliente_id=<?php echo (int) $c["id"]; ?>">Renovar</a></td>
+                            <td class="fw-bold"><?= htmlspecialchars($c['nombre']) ?></td>
+                            <td><?= fecha($c['ultima_fin']) ?></td>
+                            <td class="text-end"><a class="btn btn-outline-primary btn-sm" href="membresias/formulario.php?cliente_id=<?= (int) $c['id'] ?>">Renovar</a></td>
                         </tr>
-                    <?php } ?>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<?php include $ruta . "includes/footer.php"; ?>
+<?php include $ruta . 'includes/footer.php'; ?>
