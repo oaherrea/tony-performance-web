@@ -1,33 +1,33 @@
 <?php
 // Ejercicios — catálogo con filtros
-$ruta = "../../";
-require $ruta . "config.php";
-require $ruta . "conexion.php";
-require $ruta . "includes/soloAdmin.php";
-require $ruta . "includes/funciones.php";
+$ruta = '../../';
+require $ruta . 'config.php';
+require $ruta . 'conexion.php';
+require $ruta . 'includes/soloAdmin.php';
+require $ruta . 'includes/funciones.php';
 
-$buscar = valorGet("q");
-$grupo  = valorGet("grupo");
+$buscar = valorGet('q');
+$grupo  = valorGet('grupo');
 
-$sql = "SELECT id, nombre, grupo_muscular, descripcion FROM ejercicios WHERE 1 = 1";
+$sql = 'SELECT id, nombre, grupo_muscular, descripcion FROM ejercicios WHERE 1 = 1';
 $parametros = [];
-if ($buscar != "") {
-    $sql .= " AND nombre LIKE ?";
+if ($buscar != '') {
+    $sql .= ' AND nombre LIKE ?';
     $parametros[] = "%$buscar%";
 }
-if ($grupo != "") {
-    $sql .= " AND grupo_muscular = ?";
+if ($grupo != '') {
+    $sql .= ' AND grupo_muscular = ?';
     $parametros[] = $grupo;
 }
-$sql .= " ORDER BY grupo_muscular, nombre";
+$sql .= ' ORDER BY grupo_muscular, nombre';
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute($parametros);
 $ejercicios = $stmt->fetchAll();
 
-$tituloPagina = "Ejercicios";
-$menuActivo = "ejercicios";
-include $ruta . "includes/header.php";
+$tituloPagina = 'Ejercicios';
+$menuActivo = 'ejercicios';
+include $ruta . 'includes/header.php';
 ?>
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
@@ -40,14 +40,14 @@ include $ruta . "includes/header.php";
 
 <form method="GET" class="row g-2 mb-3">
     <div class="col-sm-6 col-md-4">
-        <input type="text" name="q" class="form-control" placeholder="Buscar por nombre" value="<?php echo htmlspecialchars($buscar); ?>">
+        <input type="text" name="q" class="form-control" placeholder="Buscar por nombre" value="<?= htmlspecialchars($buscar) ?>">
     </div>
     <div class="col-sm-6 col-md-3">
         <select name="grupo" class="form-select">
             <option value="">Todos los grupos</option>
-            <?php foreach ($gruposMusculares as $g) { ?>
-                <option value="<?php echo $g; ?>" <?php echo $grupo == $g ? "selected" : ""; ?>><?php echo $g; ?></option>
-            <?php } ?>
+            <?php foreach ($gruposMusculares as $g): ?>
+                <option value="<?= $g ?>" <?= $grupo == $g ? 'selected' : '' ?>><?= $g ?></option>
+            <?php endforeach; ?>
         </select>
     </div>
     <div class="col-auto">
@@ -60,26 +60,26 @@ include $ruta . "includes/header.php";
         <table class="table table-hover align-middle">
             <thead><tr><th>Ejercicio</th><th>Grupo muscular</th><th>Descripción</th><th class="text-end">Acciones</th></tr></thead>
             <tbody>
-                <?php if (count($ejercicios) == 0) { ?>
+                <?php if (count($ejercicios) == 0): ?>
                     <tr><td colspan="4" class="text-center text-muted py-4">No hay ejercicios con ese filtro.</td></tr>
-                <?php } ?>
-                <?php foreach ($ejercicios as $e) { ?>
+                <?php endif; ?>
+                <?php foreach ($ejercicios as $e): ?>
                     <tr>
-                        <td class="fw-semibold"><?php echo htmlspecialchars($e["nombre"]); ?></td>
-                        <td><span class="badge text-bg-secondary"><?php echo htmlspecialchars($e["grupo_muscular"]); ?></span></td>
-                        <td class="text-muted"><?php echo htmlspecialchars($e["descripcion"]); ?></td>
+                        <td class="fw-bold"><?= htmlspecialchars($e['nombre']) ?></td>
+                        <td><span class="badge bg-secondary"><?= htmlspecialchars($e['grupo_muscular']) ?></span></td>
+                        <td class="text-muted"><?= htmlspecialchars($e['descripcion']) ?></td>
                         <td class="text-end text-nowrap">
-                            <a href="formulario.php?id=<?php echo (int) $e["id"]; ?>" class="btn btn-outline-primary btn-sm">Editar</a>
+                            <a href="formulario.php?id=<?= (int) $e['id'] ?>" class="btn btn-outline-primary btn-sm">Editar</a>
                             <form action="eliminar.php" method="POST" class="d-inline form-eliminar" data-mensaje="¿Eliminar este ejercicio?">
-                                <input type="hidden" name="id" value="<?php echo (int) $e["id"]; ?>">
+                                <input type="hidden" name="id" value="<?= (int) $e['id'] ?>">
                                 <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
                             </form>
                         </td>
                     </tr>
-                <?php } ?>
+                <?php endforeach; ?>
             </tbody>
         </table>
     </div>
 </div>
 
-<?php include $ruta . "includes/footer.php"; ?>
+<?php include $ruta . 'includes/footer.php'; ?>
