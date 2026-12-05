@@ -22,23 +22,62 @@ a:hover {
 }
 
 .btn-primary {
-    --bs-btn-bg: var(--naranja);
-    --bs-btn-border-color: var(--naranja);
-    --bs-btn-hover-bg: var(--naranja-oscuro);
-    --bs-btn-hover-border-color: var(--naranja-oscuro);
-    --bs-btn-active-bg: #c93f0e;
-    --bs-btn-active-border-color: #c93f0e;
-    --bs-btn-disabled-bg: var(--naranja);
-    --bs-btn-disabled-border-color: var(--naranja);
+    color: #fff;
+    background-color: var(--naranja);
+    border-color: var(--naranja);
+}
+
+.btn-primary:hover {
+    color: #fff;
+    background-color: var(--naranja-oscuro);
+    border-color: var(--naranja-oscuro);
+}
+
+.btn-primary:focus {
+    color: #fff;
+    background-color: var(--naranja-oscuro);
+    border-color: var(--naranja-oscuro);
+    box-shadow: 0 0 0 .2rem rgba(255, 90, 31, .35);
+}
+
+.btn-primary:active,
+.btn-primary.active {
+    color: #fff;
+    background-color: #c93f0e;
+    border-color: #c93f0e;
+}
+
+.btn-primary:disabled,
+.btn-primary.disabled {
+    color: #fff;
+    background-color: var(--naranja);
+    border-color: var(--naranja);
 }
 
 .btn-outline-primary {
-    --bs-btn-color: var(--naranja-oscuro);
-    --bs-btn-border-color: var(--naranja);
-    --bs-btn-hover-bg: var(--naranja);
-    --bs-btn-hover-border-color: var(--naranja);
-    --bs-btn-active-bg: var(--naranja-oscuro);
-    --bs-btn-active-border-color: var(--naranja-oscuro);
+    color: var(--naranja-oscuro);
+    border-color: var(--naranja);
+}
+
+.btn-outline-primary:hover,
+.btn-outline-primary:active,
+.btn-outline-primary.active {
+    color: #fff;
+    background-color: var(--naranja);
+    border-color: var(--naranja);
+}
+
+.btn-outline-primary:focus {
+    box-shadow: 0 0 0 .2rem rgba(255, 90, 31, .35);
+}
+
+.nav-pills .nav-link {
+    color: var(--naranja-oscuro);
+}
+
+.nav-pills .nav-link.active {
+    color: #fff;
+    background-color: var(--naranja);
 }
 
 .form-control:focus,
@@ -177,8 +216,17 @@ a:hover {
     font-weight: 800;
 }
 
+.dibujo-login {
+    display: block;
+    width: 100%;
+    max-width: 240px;
+    height: auto;
+    margin-top: 28px;
+}
+
 .login-form {
     background: #fff;
+    height: 100%;
     padding: 48px 36px;
 }
 
@@ -226,7 +274,7 @@ a:hover {
     background: linear-gradient(160deg, #12151a 0%, #1d232b 100%);
     color: #fff;
     border-radius: 18px;
-    padding: 64px 40px;
+    padding: 56px 40px;
 }
 
 .portada-inicio h1 {
@@ -240,8 +288,33 @@ a:hover {
     margin-bottom: 28px;
 }
 
+/* Dibujo de la mancuerna: se muestra a la derecha en pantallas grandes y debajo del texto en móvil */
+.dibujo-pesas {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+}
+
+@media (max-width: 991px) {
+    .portada-inicio {
+        padding: 40px 24px;
+    }
+    .dibujo-pesas {
+        max-width: 260px;
+    }
+}
+
 .precio-plan {
     font-size: 1.6rem;
     font-weight: 800;
     color: var(--naranja-oscuro);
+}
+
+/* Al imprimir un reporte (botón "Imprimir reporte") se ocultan menú, filtros y botones */
+@media print {
+    .barra-principal,
+    footer,
+    .no-imprimir {
+        display: none !important;
+    }
 }
