@@ -2,13 +2,14 @@
 
     <footer class="bg-dark text-white text-center py-3 mt-4">
         <div class="container">
-            <p class="mb-0">© <?php echo date('Y'); ?> Tony Performance Center. Todos los derechos reservados.</p>
-            <small>Proyecto Final Integrador de Programación V con PHP, MySQL y Bootstrap · © by Ós</small>
+            <p class="mb-0">© <?= date('Y') ?> Tony Performance Center · © by Ós</p>
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="<?php echo isset($ruta) ? $ruta : ''; ?>js/eventos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM"
+        crossorigin="anonymous"></script>
+    <script src="<?= $ruta ?? '' ?>js/eventos.js"></script>
 </body>
 
 </html>
