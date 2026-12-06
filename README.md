@@ -1,7 +1,7 @@
 # Tony Performance Center Web
 
 Proyecto Final Integrador · **Programación V** · UACA
-**Entregable 2 — Avance del código**
+**Entregable 3 — Entrega final**
 
 Aplicación web en **PHP + MySQL** para administrar un gimnasio: clientes, planes de
 membresía, membresías (con renovaciones), pagos, ejercicios, rutinas y usuarios. Incluye un
@@ -41,7 +41,7 @@ control manual.
 | Tecnología | Uso |
 |---|---|
 | HTML5 + CSS | Estructura y estilos (`css/estilos.css`) |
-| Bootstrap 5 (CDN) | Diseño responsive, tablas, formularios, menú |
+| Bootstrap 5.0.2 (CDN) | Diseño responsive, tablas, formularios, menú (misma versión que TechBooks) |
 | JavaScript básico | Confirmar eliminaciones y calcular fechas en el formulario (`js/eventos.js`) |
 | PHP (procedural) | Lógica, sesiones (`$_SESSION`), formularios (`$_POST`/`$_GET`), `include` |
 | MySQL + PDO | Consultas preparadas (`prepare` / `execute` / `fetch`) |
@@ -80,8 +80,9 @@ activas, por vencer y vencidas para probar.
 tony-performance-web/
 ├── index.php                 Página principal pública (planes leídos de la BD)
 ├── login.php                 Inicio de sesión
+├── cambiarClave.php          Cambio de contraseña (administrador y cliente)
 ├── logout.php                Cierre de sesión
-├── config.php                Inicia la sesión y define la zona horaria
+├── config.php                Inicia la sesión, define la zona horaria y el manejo de errores
 ├── conexion.php              Conexión a MySQL con PDO ($pdo)
 ├── database.sql              Estructura de la BD + datos de ejemplo
 ├── datos/planes.php          Consulta de los planes (como datos/libros.php en TechBooks)
@@ -95,14 +96,14 @@ tony-performance-web/
 ├── css/estilos.css           Estilos propios
 ├── js/eventos.js             Confirmaciones y cálculo de fechas en el formulario
 ├── admin/                    Módulos del administrador
-│   ├── index.php             Dashboard
+│   ├── index.php             Inicio (resumen del gimnasio)
 │   ├── clientes/             index, formulario, ver, eliminar
 │   ├── usuarios/             index, formulario, eliminar
 │   ├── tipos/                Planes de membresía: index, formulario, eliminar
 │   ├── membresias/           index, formulario (alta y renovación + pago)
-│   ├── pagos/                index (historial con filtros)
+│   ├── pagos/                index (historial, filtros e impresión), editar
 │   ├── ejercicios/           index, formulario, eliminar
-│   └── rutinas/              index, formulario, ver, eliminar
+│   └── rutinas/              index, formulario (asignar y modificar), ver, eliminar
 ├── cliente/                  Portal del cliente: index, membresia, pagos, rutinas, rutina
 └── docs/                     Diagrama ER, mapa del sitio, plan de pruebas y capturas
 ```
@@ -141,15 +142,15 @@ no debe permitirse (no se borra un plan ya vendido ni un ejercicio usado en una 
 | Módulo | Archivos | Qué hace |
 |---|---|---|
 | Página principal | `index.php`, `datos/planes.php` | Presenta el gimnasio y lista los planes desde la BD (acceso público) |
-| Autenticación | `login.php`, `logout.php`, `includes/solo*.php` | Valida correo y contraseña con `password_verify`, guarda rol en sesión y protege las páginas |
-| Usuarios y roles | `admin/usuarios/` | Lista todas las cuentas con su rol; crea, edita y elimina administradores. No permite correos repetidos ni que el administrador se borre a sí mismo |
-| Clientes | `admin/clientes/` | CRUD de clientes; al crear uno se crea su usuario con rol `cliente` y clave con hash |
+| Autenticación | `login.php`, `logout.php`, `cambiarClave.php`, `includes/solo*.php` | Valida correo y contraseña con `password_verify`, guarda rol en sesión, protege las páginas y permite cambiar la contraseña |
+| Usuarios y roles | `admin/usuarios/` | Lista todas las cuentas con su rol. Crea, edita y elimina administradores; de un cliente solo permite cambiar el correo y la contraseña (sus datos personales se editan en Clientes). No permite correos repetidos ni que el administrador se borre a sí mismo |
+| Clientes | `admin/clientes/` | CRUD de clientes; al crear uno se crea su usuario con rol `cliente` y clave con hash. Al editar no se cambia la contraseña (eso se hace en Usuarios) |
 | Planes | `admin/tipos/` | CRUD de tipos de membresía (nombre, duración y precio) |
-| Membresías | `admin/membresias/` | Alta y renovación; calcula fechas y estado; guarda el pago |
-| Pagos | `admin/pagos/` | Historial con filtros por método y búsqueda |
+| Membresías | `admin/membresias/` | Alta y renovación; calcula fechas y estado; guarda la membresía y su pago en una transacción |
+| Pagos | `admin/pagos/` | Historial con filtros por método, mes y búsqueda; corregir un pago mal digitado; imprimir el reporte |
 | Ejercicios | `admin/ejercicios/` | CRUD del catálogo de ejercicios por grupo muscular |
-| Rutinas | `admin/rutinas/` | Asigna rutinas a un cliente con ejercicios por día, y las consulta |
-| Dashboard | `admin/index.php` | Indicadores, ingresos por mes, membresías por vencer y vencidas |
+| Rutinas | `admin/rutinas/` | Asigna rutinas a un cliente con ejercicios por día; las consulta, modifica y elimina |
+| Inicio | `admin/index.php` | Indicadores, ingresos por mes, membresías por vencer y vencidas |
 | Portal del cliente | `cliente/` | El cliente consulta su membresía, sus pagos y sus rutinas |
 
 ## 9. Reglas de vencimiento y renovación
@@ -183,8 +184,11 @@ no debe permitirse (no se borra un plan ya vendido ni un ejercicio usado en una 
 | Consultas preparadas con PDO (contra inyección SQL) | todas las páginas |
 | `htmlspecialchars()` al mostrar datos (contra XSS) | todas las páginas |
 | Eliminar solo se acepta por POST (un enlace no puede borrar datos) | `*/eliminar.php` |
+| Cambio de contraseña: pide la clave actual, mínimo 8 caracteres, confirmación y guarda solo el hash | `cambiarClave.php` |
+| Transacciones (`beginTransaction`/`commit`/`rollBack`): la membresía y su pago, o la rutina y sus ejercicios, se guardan juntos o no se guarda nada | `admin/membresias/formulario.php`, `admin/rutinas/formulario.php` |
+| Manejo de errores: un fallo inesperado muestra un mensaje claro y el detalle queda solo en el registro del servidor | `config.php`, `conexion.php` |
 
-## 11. Estado del avance
+## 11. Estado del proyecto
 
 ### Terminado
 
@@ -193,22 +197,24 @@ no debe permitirse (no se borra un plan ya vendido ni un ejercicio usado en una 
 - [x] Página principal pública con los planes desde la BD
 - [x] Inicio y cierre de sesión con roles (administrador / cliente)
 - [x] Gestión de usuarios y roles (administradores)
-- [x] Dashboard del administrador
+- [x] Página de inicio del administrador (resumen con indicadores)
 - [x] CRUD completo de clientes (con cuenta de acceso), planes y ejercicios
 - [x] Membresías: alta y renovación con cálculo automático de fechas y estados
-- [x] Pagos: registro junto con la membresía, historial y filtros
-- [x] Rutinas: asignar (con ejercicios por día), ver y eliminar
+- [x] Pagos: registro junto con la membresía, historial, filtros, corrección de un pago e impresión del reporte
+- [x] Rutinas: asignar (con ejercicios por día), ver, modificar y eliminar
+- [x] Cambio de contraseña para administrador y cliente
+- [x] Membresía y pago (o rutina y ejercicios) guardados en una sola transacción
+- [x] Manejo básico de errores (mensaje claro, sin mostrar datos internos)
 - [x] Portal del cliente: membresía, pagos y rutinas propias
 - [x] Diseño responsive con Bootstrap (funciona en celular)
 - [x] Plan de pruebas
 
-### Pendiente (siguientes entregables)
+### Pendiente (mejoras futuras, fuera del alcance de este curso)
 
-- [ ] Editar rutinas y membresías ya registradas
-- [ ] Cambio y recuperación de contraseña
+- [ ] Modificar o anular una membresía ya registrada
+- [ ] Recuperación de contraseña por correo
 - [ ] Protección con token CSRF y bloqueo por intentos fallidos de login
-- [ ] Guardar la membresía y su pago en una sola transacción
-- [ ] Reportes de pagos (PDF/Excel) y paginación de listados
+- [ ] Reportes de pagos en PDF/Excel y paginación de listados
 - [ ] Medidas de progreso y planes nutricionales
 - [ ] Soporte para las 2 sucursales
 
