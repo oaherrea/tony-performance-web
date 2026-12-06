@@ -1,9 +1,9 @@
 <?php
 // Conexión a MySQL con PDO (cambie los datos si su MySQL usa otra clave)
-$host       = "localhost";
-$base       = "tony_performance_web";
-$usuario    = "root";
-$contrasena = "";
+$host       = 'localhost';
+$base       = 'tony_performance_web';
+$usuario    = 'root';
+$contrasena = '';
 
 $dsn = "mysql:host=$host;dbname=$base;charset=utf8mb4";
 
@@ -15,5 +15,5 @@ try {
     ]);
 } catch (PDOException $error) {
     http_response_code(500);
-    exit("No se pudo conectar a la base de datos. Verifique que MySQL esté iniciado y que haya importado database.sql");
+    exit('No se pudo conectar a la base de datos. Verifique que MySQL esté iniciado y que haya importado database.sql');
 }
