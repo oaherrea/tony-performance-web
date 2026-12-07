@@ -1,12 +1,11 @@
 <?php
-// Clientes — crear y editar (el mismo formulario sirve para las dos cosas)
+// Clientes: formulario para crear y editar (al crear también se genera su usuario).
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
 require $ruta . 'includes/soloAdmin.php';
 require $ruta . 'includes/funciones.php';
 
-// Si viene ?id=5 estamos editando; si no, es un cliente nuevo
 $id = (int) ($_GET['id'] ?? 0);
 $errores = [];
 
@@ -36,7 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $datos['objetivo']         = valorPost('objetivo');
     $password                  = $_POST['password'] ?? '';
 
-    // ---- Validaciones ----
     if ($datos['nombre'] == '' || strlen($datos['nombre']) > 100) {
         $errores[] = 'El nombre es obligatorio (máximo 100 caracteres).';
     }
@@ -49,13 +47,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($datos['fecha_nacimiento'] != '' && !fechaValida($datos['fecha_nacimiento'])) {
         $errores[] = 'La fecha de nacimiento no es válida.';
     }
-    // La contraseña es obligatoria al crear; al editar solo si se quiere cambiar
     if ($id == 0 && strlen($password) < 8) {
         $errores[] = 'La contraseña debe tener al menos 8 caracteres.';
     }
-    // Al editar un cliente NO se cambia la contraseña: eso se hace en el módulo Usuarios
 
-    // ---- Correo y cédula no se pueden repetir ----
     if (count($errores) == 0) {
         $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE email = ? AND id <> ?');
         $stmt->execute([$datos['email'], $usuarioId]);
@@ -73,7 +68,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $nacimiento = $datos['fecha_nacimiento'] != '' ? $datos['fecha_nacimiento'] : null;
 
         if ($id == 0) {
-            // La contraseña se guarda SOLO como hash (nunca en texto plano)
             $hash = password_hash($password, PASSWORD_DEFAULT);
             $stmt = $pdo->prepare("INSERT INTO usuarios (nombre, email, password_hash, rol) VALUES (?, ?, ?, 'cliente')");
             $stmt->execute([$datos['nombre'], $datos['email'], $hash]);

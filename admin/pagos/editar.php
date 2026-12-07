@@ -1,7 +1,5 @@
 <?php
-// Pagos — corregir un pago ya registrado (monto, método o comprobante).
-// El pago se crea junto con la membresía (admin/membresias/formulario.php);
-// aquí solo se corrige si hubo un error al digitarlo.
+// Pagos: corrección de un pago ya registrado.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -35,7 +33,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $metodo     = valorPost('metodo');
     $referencia = valorPost('referencia');
 
-    // ---- Validaciones (las mismas que al registrar la membresía) ----
     if (!is_numeric($monto) || $monto <= 0) {
         $errores[] = 'El monto debe ser un número mayor a 0.';
     }

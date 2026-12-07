@@ -1,9 +1,10 @@
 <?php
-// Cierra la sesión y regresa al inicio de sesión
+// Cierre de sesión: borra la sesión y vuelve a la página principal.
+
 require 'config.php';
 
-$_SESSION = [];          // vacía los datos guardados
-session_destroy();       // destruye la sesión
+$_SESSION = [];          
+session_destroy();       
 
 header('Location: index.php');
 exit;

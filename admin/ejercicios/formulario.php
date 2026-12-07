@@ -1,5 +1,5 @@
 <?php
-// Ejercicios — crear y editar
+// Ejercicios: formulario para crear y editar.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

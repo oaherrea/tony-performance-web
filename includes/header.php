@@ -1,9 +1,5 @@
 <?php
-// Cabecera común de todas las páginas (como en TechBooks).
-// Cada página define antes:
-//   $ruta         -> cómo llegar a la raíz ("", "../" o "../../")
-//   $tituloPagina -> título de la pestaña
-//   $menuActivo   -> opción del menú que se resalta
+// Encabezado y menú de todas las páginas (cambia según el rol).
 if (!isset($ruta)) {
     $ruta = '';
 }
@@ -16,7 +12,6 @@ if (!isset($menuActivo)) {
 
 $rolActual = $_SESSION['rol'] ?? '';
 
-// Opciones del menú según el rol: clave => [texto, página]
 $menu = [];
 if ($rolActual == 'administrador') {
     $menu = [
@@ -37,8 +32,6 @@ if ($rolActual == 'administrador') {
         'rutinas'    => ['Mis rutinas',  'cliente/rutinas.php']
     ];
 } else {
-    // Visitante (sin iniciar sesión): sin opciones de menú, solo el botón "Iniciar sesión".
-    // La página principal ya muestra los planes y el logo lleva al inicio.
     $menu = [];
 }
 ?>
@@ -77,7 +70,6 @@ if ($rolActual == 'administrador') {
                 </ul>
 
                 <?php if ($rolActual != ''): ?>
-                    <!-- Al pulsar el nombre se abre un pequeño menú con la opción de cambiar la contraseña -->
                     <div class="dropdown ms-lg-3 me-3">
                         <a class="nav-link dropdown-toggle px-0 text-light" href="#" role="button" data-bs-toggle="dropdown">
                             <?= htmlspecialchars($_SESSION['nombre']) ?>
@@ -97,7 +89,6 @@ if ($rolActual == 'administrador') {
 
     <main class="container py-4 flex-grow-1">
         <?php
-        // Avisos de una sola vez (se guardan en la sesión antes de redirigir)
         if (isset($_SESSION['mensaje'])): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <?= htmlspecialchars($_SESSION['mensaje']) ?>

@@ -1,5 +1,5 @@
 <?php
-// Ejercicios — eliminar (solo POST)
+// Ejercicios: elimina un ejercicio (solo se acepta por POST).
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -8,7 +8,6 @@ require $ruta . 'includes/soloAdmin.php';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
     $id = (int) $_POST['id'];
 
-    // Un ejercicio que ya está en alguna rutina no se puede borrar
     $stmt = $pdo->prepare('SELECT COUNT(*) FROM rutina_ejercicios WHERE ejercicio_id = ?');
     $stmt->execute([$id]);
     $usados = $stmt->fetchColumn();

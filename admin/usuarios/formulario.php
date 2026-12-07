@@ -1,8 +1,5 @@
 <?php
-// Usuarios — crear y editar cuentas de acceso.
-//  - Administrador: se puede cambiar nombre, correo y contraseña.
-//  - Cliente: aquí solo se cambia el correo y la contraseña (la cuenta de acceso).
-//    Sus datos personales (nombre, cédula, teléfono...) se editan en el módulo Clientes.
+// Usuarios: crea y edita cuentas (de un cliente solo permite cambiar correo y contraseña).
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -12,7 +9,7 @@ require $ruta . 'includes/funciones.php';
 $id = (int) ($_GET['id'] ?? 0);
 $errores = [];
 $datos = ['nombre' => '', 'email' => ''];
-$esCliente = false;   // true cuando se edita la cuenta de un cliente
+$esCliente = false;
 $clienteId = 0;
 
 if ($id > 0) {
@@ -34,7 +31,6 @@ if ($id > 0) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // El nombre de un cliente no se cambia aquí: se conserva el guardado
     if (!$esCliente) {
         $datos['nombre'] = valorPost('nombre');
     }
@@ -42,14 +38,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password  = $_POST['password'] ?? '';
     $password2 = $_POST['password2'] ?? '';
 
-    // Validaciones
     if (!$esCliente && ($datos['nombre'] == '' || strlen($datos['nombre']) > 100)) {
         $errores[] = 'El nombre es obligatorio (máximo 100 caracteres).';
     }
     if (!filter_var($datos['email'], FILTER_VALIDATE_EMAIL)) {
         $errores[] = 'Ingrese un correo electrónico válido.';
     }
-    // En un usuario nuevo la contraseña es obligatoria; al editar, vacía = no cambiarla
     if ($id == 0 || $password != '') {
         if (strlen($password) < 8) {
             $errores[] = 'La contraseña debe tener al menos 8 caracteres.';
@@ -59,7 +53,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
-    // El correo no puede estar repetido (se ignora el propio usuario al editar)
     if (count($errores) == 0) {
         $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE email = ? AND id <> ?');
         $stmt->execute([$datos['email'], $id]);
@@ -74,7 +67,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$datos['nombre'], $datos['email'], password_hash($password, PASSWORD_DEFAULT)]);
             $_SESSION['mensaje'] = 'Administrador creado correctamente.';
         } else {
-            // Para un cliente $datos["nombre"] es el mismo nombre que ya tenía
             if ($password != '') {
                 $stmt = $pdo->prepare('UPDATE usuarios SET nombre = ?, email = ?, password_hash = ? WHERE id = ?');
                 $stmt->execute([$datos['nombre'], $datos['email'], password_hash($password, PASSWORD_DEFAULT), $id]);
@@ -82,7 +74,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare('UPDATE usuarios SET nombre = ?, email = ? WHERE id = ?');
                 $stmt->execute([$datos['nombre'], $datos['email'], $id]);
             }
-            // Si se editó a sí mismo, se actualiza el nombre que muestra el menú
             if ($id == $_SESSION['usuario_id']) {
                 $_SESSION['nombre'] = $datos['nombre'];
             }
@@ -119,7 +110,6 @@ include $ruta . 'includes/header.php';
 
                 <form method="POST" action="formulario.php<?= $id > 0 ? '?id=' . $id : '' ?>" class="needs-validation" novalidate>
                     <?php if ($esCliente): ?>
-                        <!-- Para un cliente el nombre solo se muestra; se cambia en el módulo Clientes -->
                         <div class="mb-3">
                             <label class="form-label">Cliente</label>
                             <input type="text" class="form-control" value="<?= htmlspecialchars($datos['nombre']) ?>" disabled>

@@ -1,9 +1,5 @@
 <?php
-// Muestra el detalle de una rutina agrupado por día de la semana.
-// Lo usan la vista del administrador (admin/rutinas/ver.php) y la del cliente
-// (cliente/rutina.php). Requiere que la página defina antes:
-//   $detalle     -> filas de rutina_ejercicios con el nombre del ejercicio
-//   $diasSemana  -> lista de días (viene de includes/funciones.php)
+// Muestra una rutina por días (la usan el administrador y el cliente).
 ?>
 <?php if (count($detalle) == 0): ?>
     <div class="alert alert-info">Esta rutina todavía no tiene ejercicios.</div>
@@ -11,7 +7,6 @@
 
 <div class="row g-3">
     <?php foreach ($diasSemana as $dia):
-        // Se reúnen los ejercicios de ese día
         $delDia = [];
         foreach ($detalle as $linea) {
             if ($linea['dia'] == $dia) {
@@ -34,7 +29,6 @@
                                 <span class="badge bg-dark"><?= (int) $linea['series'] ?> series</span>
                                 <span class="badge bg-secondary">
                                     <?php
-                                    // "10" o "8-10" llevan la palabra reps; "45 s" o "20 min" se muestran tal cual
                                     echo htmlspecialchars($linea['repeticiones']);
                                     if (preg_match('/^[0-9-]+$/', $linea['repeticiones'])) {
                                         echo ' reps';

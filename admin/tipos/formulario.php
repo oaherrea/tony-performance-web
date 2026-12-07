@@ -1,5 +1,5 @@
 <?php
-// Planes (tipos de membresía) — crear y editar
+// Planes de membresía: formulario para crear y editar.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

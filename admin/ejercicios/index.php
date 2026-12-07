@@ -1,5 +1,5 @@
 <?php
-// Ejercicios — catálogo con filtros
+// Ejercicios: lista del catálogo por grupo muscular.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

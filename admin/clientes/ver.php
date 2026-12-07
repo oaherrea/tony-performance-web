@@ -1,5 +1,5 @@
 <?php
-// Clientes — ficha con su historial de membresías, pagos y rutinas
+// Clientes: ficha con su membresía, sus pagos y sus rutinas.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -34,7 +34,6 @@ $stmt = $pdo->prepare('SELECT id, nombre, objetivo, fecha_asignacion FROM rutina
 $stmt->execute([$id]);
 $rutinas = $stmt->fetchAll();
 
-// Estado del cliente según su última membresía
 $ultimaFin = null;
 foreach ($membresias as $m) {
     if ($ultimaFin == null || $m['fecha_fin'] > $ultimaFin) {

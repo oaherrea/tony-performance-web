@@ -1,5 +1,5 @@
 <?php
-// Portal del cliente — sus pagos
+// Portal del cliente: su historial de pagos.
 $ruta = '../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

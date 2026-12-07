@@ -1,5 +1,5 @@
 <?php
-// Rutinas — detalle de una rutina
+// Rutinas: detalle de una rutina por días.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

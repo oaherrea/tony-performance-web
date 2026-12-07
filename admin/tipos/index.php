@@ -1,12 +1,11 @@
 <?php
-// Planes (tipos de membresía) — listado
+// Planes de membresía: lista.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
 require $ruta . 'includes/soloAdmin.php';
 require $ruta . 'includes/funciones.php';
 
-// Cuántas membresías se han vendido de cada plan
 $tipos = $pdo->query('SELECT t.id, t.nombre, t.descripcion, t.duracion_dias, t.precio, COUNT(m.id) AS vendidas
                       FROM tipos_membresia t
                       LEFT JOIN membresias m ON m.tipo_membresia_id = t.id

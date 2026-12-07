@@ -1,5 +1,5 @@
 <?php
-// Clientes — listado con búsqueda
+// Clientes: lista con búsqueda.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -8,7 +8,6 @@ require $ruta . 'includes/funciones.php';
 
 $buscar = valorGet('q');
 
-// Un cliente con su último día de acceso pagado (para mostrar el estado)
 $sql = 'SELECT c.id, u.nombre, u.email, c.cedula, c.telefono, c.objetivo, MAX(m.fecha_fin) AS ultima_fin
         FROM clientes c
         JOIN usuarios u ON u.id = c.usuario_id

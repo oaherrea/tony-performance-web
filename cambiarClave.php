@@ -1,11 +1,10 @@
 <?php
-// Cambiar la contraseña (la usan tanto el administrador como el cliente).
+// Cambio de contraseña del usuario con sesión (administrador o cliente).
 $ruta = '';
 require 'config.php';
 require 'conexion.php';
 require 'includes/funciones.php';
 
-// Hay que haber iniciado sesión
 if (!isset($_SESSION['usuario_id'])) {
     header('Location: login.php');
     exit;
@@ -14,7 +13,6 @@ if (!isset($_SESSION['usuario_id'])) {
 $errores = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    // Las contraseñas no se recortan con trim(): se leen tal como se escribieron
     $actual    = $_POST['actual'] ?? '';
     $nueva     = $_POST['nueva'] ?? '';
     $confirmar = $_POST['confirmar'] ?? '';
@@ -37,7 +35,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (count($errores) == 0) {
-        // Se guarda solo el hash, nunca la contraseña escrita
         $stmt = $pdo->prepare('UPDATE usuarios SET password_hash = ? WHERE id = ?');
         $stmt->execute([password_hash($nueva, PASSWORD_DEFAULT), $_SESSION['usuario_id']]);
         session_regenerate_id(true);

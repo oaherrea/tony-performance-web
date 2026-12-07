@@ -1,5 +1,5 @@
 <?php
-// Pagos — historial con filtros (los pagos se registran junto con la membresía)
+// Pagos: historial con filtros y reporte para imprimir.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -8,7 +8,7 @@ require $ruta . 'includes/funciones.php';
 
 $buscar = valorGet('q');
 $metodo = valorGet('metodo');
-$mes    = valorGet('mes');      // formato AAAA-MM
+$mes    = valorGet('mes');
 
 $sql = 'SELECT p.id, p.monto, p.metodo, p.fecha_pago, p.referencia, u.nombre, t.nombre AS plan, admin.nombre AS cobrado_por
         FROM pagos p

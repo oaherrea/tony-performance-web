@@ -1,5 +1,5 @@
 <?php
-// Portal del cliente — historial de sus membresías
+// Portal del cliente: su membresía actual y las anteriores.
 $ruta = '../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

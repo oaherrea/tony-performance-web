@@ -1,5 +1,5 @@
 <?php
-// Portal del cliente — detalle de UNA de sus rutinas
+// Portal del cliente: detalle de una de sus rutinas.
 $ruta = '../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -8,8 +8,6 @@ require $ruta . 'includes/funciones.php';
 
 $id = (int) ($_GET['id'] ?? 0);
 
-// La condición "AND cliente_id = ?" evita que un cliente vea la rutina de otro
-// aunque cambie el número en la dirección (?id=...)
 $stmt = $pdo->prepare('SELECT id, nombre, objetivo, fecha_asignacion FROM rutinas WHERE id = ? AND cliente_id = ?');
 $stmt->execute([$id, $clienteId]);
 $rutina = $stmt->fetch();

@@ -1,6 +1,5 @@
 <?php
-// Rutinas — asignar una rutina nueva a un cliente (con sus ejercicios)
-// o modificar una existente (formulario.php?id=...)
+// Rutinas: asigna o modifica una rutina con sus ejercicios por día (en una transacción).
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -10,10 +9,9 @@ require $ruta . 'includes/funciones.php';
 $clientes = $pdo->query('SELECT c.id, c.cedula, u.nombre FROM clientes c JOIN usuarios u ON u.id = c.usuario_id ORDER BY u.nombre')->fetchAll();
 $ejercicios = $pdo->query('SELECT id, nombre, grupo_muscular FROM ejercicios ORDER BY grupo_muscular, nombre')->fetchAll();
 
-$filas = 8;   // cantidad de ejercicios que se pueden cargar en el formulario
+$filas = 8;
 $errores = [];
 
-// Si viene ?id= se está modificando una rutina que ya existe
 $id = (int) valorGet('id');
 $rutinaActual = null;
 $detalleActual = [];
@@ -29,7 +27,6 @@ if ($id > 0) {
     $stmt = $pdo->prepare('SELECT ejercicio_id, dia, series, repeticiones, notas FROM rutina_ejercicios WHERE rutina_id = ? ORDER BY id');
     $stmt->execute([$id]);
     $detalleActual = $stmt->fetchAll();
-    // Si la rutina tiene más ejercicios que filas, se agregan filas para no perder ninguno
     if (count($detalleActual) > $filas) {
         $filas = count($detalleActual);
     }
@@ -38,12 +35,10 @@ if ($id > 0) {
 $clienteId = (int) valorGet('cliente_id');
 $nombre = '';
 $objetivo = '';
-// Una fila por ejercicio: id del ejercicio, día, series, repeticiones y notas
 $lineas = [];
 for ($i = 0; $i < $filas; $i++) {
     $lineas[$i] = ['ejercicio' => '', 'dia' => 'Lunes', 'series' => '3', 'reps' => '10', 'notas' => ''];
 }
-// Al abrir el formulario para modificar, se cargan los datos guardados
 if ($rutinaActual && $_SERVER['REQUEST_METHOD'] != 'POST') {
     $clienteId = (int) $rutinaActual['cliente_id'];
     $nombre    = $rutinaActual['nombre'];
@@ -70,7 +65,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $idsEjercicios[] = $e['id'];
     }
 
-    // Se leen las filas del formulario (campos tipo ejercicio[0], dia[0], ...)
     $validas = [];
     for ($i = 0; $i < $filas; $i++) {
         $lineas[$i]['ejercicio'] = trim($_POST['ejercicio'][$i] ?? '');
@@ -79,7 +73,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lineas[$i]['reps']      = trim($_POST['reps'][$i] ?? '');
         $lineas[$i]['notas']     = trim($_POST['notas'][$i] ?? '');
 
-        // Una fila sin ejercicio seleccionado se ignora
         if ($lineas[$i]['ejercicio'] == '') {
             continue;
         }
@@ -108,11 +101,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (count($errores) == 0) {
-        // La rutina y sus ejercicios se guardan juntos: si algo falla, no queda nada a medias
         $pdo->beginTransaction();
         try {
             if ($rutinaActual) {
-                // Modificar: se actualiza la rutina y se vuelven a cargar sus ejercicios
                 $rutinaId = $rutinaActual['id'];
                 $stmt = $pdo->prepare('UPDATE rutinas SET cliente_id = ?, nombre = ?, objetivo = ? WHERE id = ?');
                 $stmt->execute([$clienteId, $nombre, $objetivo, $rutinaId]);

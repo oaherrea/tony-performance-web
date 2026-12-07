@@ -1,5 +1,5 @@
 <?php
-// Conexión a MySQL con PDO (cambie los datos si su MySQL usa otra clave)
+// Conexión a MySQL con PDO; crea la variable $pdo que usan todas las páginas.
 $host       = 'localhost';
 $base       = 'tony_performance_web';
 $usuario    = 'root';

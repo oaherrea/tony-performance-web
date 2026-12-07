@@ -1,3 +1,4 @@
+<?php // Pie de página: cierra el HTML y carga Bootstrap JS y eventos.js. ?>
     </main>
 
     <footer class="bg-dark text-white text-center py-3 mt-4">

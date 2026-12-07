@@ -1,5 +1,5 @@
 <?php
-// Rutinas — listado de todas las rutinas asignadas
+// Rutinas: lista de las rutinas asignadas.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

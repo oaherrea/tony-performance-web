@@ -1,7 +1,6 @@
 <?php
-// Funciones de apoyo: formularios, fechas, estados de membresía y formatos
+// Funciones de apoyo: fechas, estado de la membresía, formatos y mensajes.
 
-// ---- Listas fijas usadas en varios formularios --------------------------------
 $metodosPago = [
     'efectivo'      => 'Efectivo',
     'tarjeta'       => 'Tarjeta (datáfono)',
@@ -11,7 +10,6 @@ $metodosPago = [
 $diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
 $gruposMusculares = ['Pecho', 'Espalda', 'Pierna', 'Hombro', 'Brazo', 'Core', 'Cardio'];
 
-// ---- Leer datos de formularios -------------------------------------------------
 function valorPost($campo) {
     return trim($_POST[$campo] ?? '');
 }
@@ -20,8 +18,6 @@ function valorGet($campo) {
     return trim($_GET[$campo] ?? '');
 }
 
-// ---- Navegación -----------------------------------------------------------------
-// Página de inicio según el rol (ruta desde la raíz del proyecto)
 function paginaInicio($rol) {
     if ($rol == 'administrador') {
         return 'admin/index.php';
@@ -29,19 +25,15 @@ function paginaInicio($rol) {
     return 'cliente/index.php';
 }
 
-// ---- Reglas de vencimiento de las membresías -----------------------------------
-// Último día con acceso = fecha de inicio + (duración - 1) días
 function calcularFechaFin($fechaInicio, $duracionDias) {
     return date('Y-m-d', strtotime($fechaInicio . ' +' . ($duracionDias - 1) . ' days'));
 }
 
-// Días que faltan para el último día de acceso (negativo si ya venció)
 function diasRestantes($fechaFin) {
     $hoy = strtotime(date('Y-m-d'));
     return (int) round((strtotime($fechaFin) - $hoy) / 86400);
 }
 
-// Estado de UNA membresía: programada, activa o vencida
 function estadoMembresia($fechaInicio, $fechaFin) {
     $hoy = date('Y-m-d');
     if ($hoy < $fechaInicio) {
@@ -53,8 +45,6 @@ function estadoMembresia($fechaInicio, $fechaFin) {
     return 'activa';
 }
 
-// Estado de un CLIENTE según el último día de acceso que tiene pagado
-// (null = nunca ha tenido membresía). "Por vencer" = quedan 7 días o menos.
 function estadoCliente($ultimaFin) {
     if ($ultimaFin == null) {
         return 'sin membresía';
@@ -69,7 +59,6 @@ function estadoCliente($ultimaFin) {
     return 'activa';
 }
 
-// Color de la insignia (badge de Bootstrap) para cada estado
 function claseEstado($estado) {
     if ($estado == 'activa') {
         return 'bg-success';
@@ -86,7 +75,6 @@ function claseEstado($estado) {
     return 'bg-secondary';
 }
 
-// ---- Formatos --------------------------------------------------------------------
 function fecha($fecha) {
     if ($fecha == null || $fecha == '') {
         return '—';
@@ -98,7 +86,6 @@ function colones($monto) {
     return '₡' . number_format($monto, 0, ',', '.');
 }
 
-// ---- Validaciones ----------------------------------------------------------------
 function fechaValida($texto) {
     $f = DateTime::createFromFormat('Y-m-d', $texto);
     return $f && $f->format('Y-m-d') == $texto;

@@ -1,5 +1,5 @@
 <?php
-// Portal del cliente — lista de SUS rutinas
+// Portal del cliente: lista de sus rutinas.
 $ruta = '../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';

@@ -1,5 +1,5 @@
 <?php
-// Página principal pública: se puede ver sin iniciar sesión.
+// Página principal pública: presenta el gimnasio y muestra los planes de membresía.
 $ruta = '';
 require 'config.php';
 require 'conexion.php';
@@ -21,11 +21,9 @@ include 'includes/header.php';
             <?php endif; ?>
         </div>
         <div class="col-lg-5 text-center">
-            <!-- Dibujo decorativo: una mancuerna hecha con formas SVG -->
             <svg class="dibujo-pesas" viewBox="0 0 400 220" role="img" aria-label="Mancuerna de gimnasio">
                 <ellipse cx="200" cy="196" rx="150" ry="10" fill="#000" opacity="0.35"/>
                 <g transform="rotate(-12 200 110)">
-                    <!-- barra central con agarre -->
                     <rect x="95" y="102" width="210" height="16" rx="6" fill="#8b95a3"/>
                     <rect x="150" y="98" width="100" height="24" rx="6" fill="#3a424d"/>
                     <g stroke="#555e6b" stroke-width="2">
@@ -34,15 +32,12 @@ include 'includes/header.php';
                         <line x1="210" y1="100" x2="210" y2="120"/><line x1="222" y1="100" x2="222" y2="120"/>
                         <line x1="234" y1="100" x2="234" y2="120"/>
                     </g>
-                    <!-- discos izquierdos -->
                     <rect x="108" y="48" width="26" height="124" rx="8" fill="#ff5a1f"/>
                     <rect x="78" y="64" width="24" height="92" rx="8" fill="#e24a12"/>
                     <rect x="54" y="80" width="18" height="60" rx="6" fill="#c63e0c"/>
-                    <!-- discos derechos -->
                     <rect x="266" y="48" width="26" height="124" rx="8" fill="#ff5a1f"/>
                     <rect x="298" y="64" width="24" height="92" rx="8" fill="#e24a12"/>
                     <rect x="328" y="80" width="18" height="60" rx="6" fill="#c63e0c"/>
-                    <!-- brillo -->
                     <rect x="113" y="56" width="5" height="108" rx="2.5" fill="#fff" opacity="0.28"/>
                     <rect x="271" y="56" width="5" height="108" rx="2.5" fill="#fff" opacity="0.28"/>
                 </g>

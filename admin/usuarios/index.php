@@ -1,5 +1,5 @@
 <?php
-// Usuarios — listado de todas las cuentas (administradores y clientes) con búsqueda
+// Usuarios: lista de cuentas con su rol.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -8,7 +8,6 @@ require $ruta . 'includes/funciones.php';
 
 $buscar = valorGet('q');
 
-// LEFT JOIN: los administradores no tienen fila en clientes (c.id queda NULL)
 $sql = 'SELECT u.id, u.nombre, u.email, u.rol, u.creado_en, c.id AS cliente_id
         FROM usuarios u
         LEFT JOIN clientes c ON c.usuario_id = u.id';
@@ -75,7 +74,6 @@ include $ruta . 'includes/header.php';
                         </td>
                         <td><?= fecha(substr($u['creado_en'], 0, 10)) ?></td>
                         <td class="text-end text-nowrap">
-                            <!-- En Usuarios se edita la cuenta (correo y contraseña); los datos del cliente se editan en Clientes -->
                             <a href="formulario.php?id=<?= (int) $u['id'] ?>" class="btn btn-outline-primary btn-sm">Editar</a>
 
                             <?php if ($u['id'] != $_SESSION['usuario_id']): ?>

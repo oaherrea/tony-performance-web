@@ -1,7 +1,5 @@
 <?php
-// Protege el portal del cliente (se incluye al inicio de cada página de /cliente).
-// IMPORTANTE: el id del cliente SIEMPRE se toma de la sesión, nunca de la URL ni
-// de un formulario, así un cliente no puede ver datos de otro.
+// Protege el portal del cliente y obtiene el cliente_id desde la sesión.
 
 if (!isset($_SESSION['usuario_id'])) {
     header('Location: ' . $ruta . 'login.php');

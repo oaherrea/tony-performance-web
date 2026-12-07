@@ -1,5 +1,5 @@
 <?php
-// Membresías — listado con su estado (se calcula con las fechas)
+// Membresías: lista con su estado (programada, activa o vencida).
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -7,7 +7,7 @@ require $ruta . 'includes/soloAdmin.php';
 require $ruta . 'includes/funciones.php';
 
 $buscar = valorGet('q');
-$filtro = valorGet('estado');   // activa, por vencer, vencida, programada o vacío (todas)
+$filtro = valorGet('estado');
 
 $sql = 'SELECT m.id, m.cliente_id, m.fecha_inicio, m.fecha_fin, m.renovacion_de,
                u.nombre, c.cedula, t.nombre AS plan
@@ -26,7 +26,6 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($parametros);
 $todas = $stmt->fetchAll();
 
-// El estado no se guarda en la BD: se calcula con las fechas cada vez que se muestra
 $membresias = [];
 $conteo = ['activa' => 0, 'por vencer' => 0, 'vencida' => 0, 'programada' => 0];
 foreach ($todas as $m) {

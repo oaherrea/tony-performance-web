@@ -1,12 +1,11 @@
 <?php
-// Portal del cliente — inicio. Todo se consulta con el cliente_id de la SESIÓN.
+// Portal del cliente: resumen con su membresía actual.
 $ruta = '../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
-require $ruta . 'includes/soloCliente.php';   // define $clienteId (tomado de la sesión)
+require $ruta . 'includes/soloCliente.php';
 require $ruta . 'includes/funciones.php';
 
-// Su membresía con el último día de acceso más lejano
 $stmt = $pdo->prepare('SELECT m.fecha_inicio, m.fecha_fin, t.nombre AS plan
                        FROM membresias m JOIN tipos_membresia t ON t.id = m.tipo_membresia_id
                        WHERE m.cliente_id = ?
@@ -16,12 +15,10 @@ $membresia = $stmt->fetch();
 
 $estado = $membresia ? estadoCliente($membresia['fecha_fin']) : 'sin membresía';
 
-// Su rutina más reciente
 $stmt = $pdo->prepare('SELECT id, nombre, objetivo, fecha_asignacion FROM rutinas WHERE cliente_id = ? ORDER BY fecha_asignacion DESC, id DESC LIMIT 1');
 $stmt->execute([$clienteId]);
 $rutina = $stmt->fetch();
 
-// Sus últimos pagos
 $stmt = $pdo->prepare('SELECT p.monto, p.metodo, p.fecha_pago, t.nombre AS plan
                        FROM pagos p
                        JOIN membresias m ON m.id = p.membresia_id

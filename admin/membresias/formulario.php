@@ -1,12 +1,5 @@
 <?php
-// Membresías — registrar una membresía nueva o renovar, junto con su pago.
-// Las fechas NO las escribe el usuario: las calcula el sistema con estas reglas:
-//   1) Si el cliente todavía tiene días pagados, la nueva membresía empieza
-//      el día siguiente a su último día de acceso (no pierde días).
-//   2) Si ya venció (o es su primera vez), empieza hoy.
-//   3) Último día = inicio + (duración - 1) días.
-//   4) La renovación es una fila NUEVA: la anterior no se modifica y se guarda
-//      su id en renovacion_de.
+// Membresías: alta y renovación; guarda la membresía y su pago en una transacción.
 $ruta = '../../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
@@ -19,7 +12,6 @@ $tipos = $pdo->query('SELECT id, nombre, duracion_dias, precio FROM tipos_membre
 $errores = [];
 $clienteId = $_SERVER['REQUEST_METHOD'] === 'POST' ? (int) valorPost('cliente_id') : (int) valorGet('cliente_id');
 
-// Plan sugerido por defecto: el de 30 días (mensual)
 $tipoDefecto = count($tipos) > 0 ? $tipos[0] : null;
 foreach ($tipos as $t) {
     if ($t['duracion_dias'] == 30) {
@@ -31,14 +23,12 @@ $monto      = $tipoDefecto ? $tipoDefecto['precio'] : '';
 $metodo     = 'efectivo';
 $referencia = '';
 
-// Última membresía del cliente (la de fecha_fin más lejana)
 function ultimaMembresia($pdo, $clienteId) {
     $stmt = $pdo->prepare('SELECT id, fecha_fin FROM membresias WHERE cliente_id = ? ORDER BY fecha_fin DESC, id DESC LIMIT 1');
     $stmt->execute([$clienteId]);
     return $stmt->fetch();
 }
 
-// Fecha en que empezaría la nueva membresía
 function calcularInicio($ultima) {
     $hoy = date('Y-m-d');
     if ($ultima && $ultima['fecha_fin'] >= $hoy) {
@@ -53,7 +43,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $metodo     = valorPost('metodo');
     $referencia = valorPost('referencia');
 
-    // ---- Validaciones ----
     $clienteValido = false;
     foreach ($clientes as $c) {
         if ($c['id'] == $clienteId) {
@@ -92,15 +81,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $fin    = calcularFechaFin($inicio, $tipoElegido['duracion_dias']);
         $renovacionDe = $ultima ? $ultima['id'] : null;
 
-        // La membresía y su pago se guardan juntos (transacción): si falla uno, no se guarda ninguno
         $pdo->beginTransaction();
         try {
-            // 1) se guarda la membresía
             $stmt = $pdo->prepare('INSERT INTO membresias (cliente_id, tipo_membresia_id, fecha_inicio, fecha_fin, renovacion_de) VALUES (?, ?, ?, ?, ?)');
             $stmt->execute([$clienteId, $tipoId, $inicio, $fin, $renovacionDe]);
             $membresiaId = $pdo->lastInsertId();
 
-            // 2) se guarda el pago de esa membresía
             $stmt = $pdo->prepare('INSERT INTO pagos (membresia_id, monto, metodo, fecha_pago, referencia, registrado_por) VALUES (?, ?, ?, ?, ?, ?)');
             $stmt->execute([$membresiaId, $monto, $metodo, date('Y-m-d'), $referencia != '' ? $referencia : null, $_SESSION['usuario_id']]);
 
@@ -120,7 +106,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-// Datos del cliente seleccionado para mostrar su situación actual
 $ultima = null;
 $inicioNuevo = date('Y-m-d');
 if ($clienteId > 0) {

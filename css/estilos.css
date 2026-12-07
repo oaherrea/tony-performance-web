@@ -1,4 +1,4 @@
-/* Tony Performance Center — estilos propios (se cargan después de Bootstrap) */
+/* Estilos propios del proyecto (se cargan después de Bootstrap). */
 
 :root {
     --naranja: #ff5a1f;
@@ -12,7 +12,6 @@ body {
     color: #1d2127;
 }
 
-/* ---- Colores de marca sobre Bootstrap ------------------------------------ */
 a {
     color: var(--naranja-oscuro);
 }
@@ -86,7 +85,6 @@ a:hover {
     box-shadow: 0 0 0 .2rem rgba(255, 90, 31, .18);
 }
 
-/* ---- Barra de navegación ---------------------------------------------------- */
 .barra-principal {
     background-color: var(--tinta) !important;
     border-bottom: 3px solid var(--naranja);
@@ -119,7 +117,6 @@ a:hover {
     border-radius: 8px;
 }
 
-/* ---- Títulos y tarjetas ----------------------------------------------------- */
 .titulo-pagina {
     font-size: 1.7rem;
     font-weight: 800;
@@ -162,7 +159,6 @@ a:hover {
     padding-bottom: 12px;
 }
 
-/* ---- Tarjetas de indicadores (dashboard) -------------------------------------- */
 .indicador {
     display: flex;
     align-items: center;
@@ -182,7 +178,6 @@ a:hover {
 .borde-amarillo{ border-left: 5px solid #e0a800; }
 .borde-rojo    { border-left: 5px solid #c62828; }
 
-/* ---- Inicio de sesión ------------------------------------------------------------- */
 .login-caja {
     max-width: 880px;
     margin: 30px auto;
@@ -238,7 +233,6 @@ a:hover {
     font-size: 13px;
 }
 
-/* ---- Detalle de rutina por día ------------------------------------------------------ */
 .dia-titulo {
     font-weight: 700;
     color: var(--naranja-oscuro);
@@ -269,7 +263,6 @@ a:hover {
     }
 }
 
-/* ---- Página principal pública ------------------------------------------------------- */
 .portada-inicio {
     background: linear-gradient(160deg, #12151a 0%, #1d232b 100%);
     color: #fff;
@@ -288,7 +281,6 @@ a:hover {
     margin-bottom: 28px;
 }
 
-/* Dibujo de la mancuerna: se muestra a la derecha en pantallas grandes y debajo del texto en móvil */
 .dibujo-pesas {
     width: 100%;
     max-width: 380px;
@@ -310,7 +302,6 @@ a:hover {
     color: var(--naranja-oscuro);
 }
 
-/* Al imprimir un reporte (botón "Imprimir reporte") se ocultan menú, filtros y botones */
 @media print {
     .barra-principal,
     footer,

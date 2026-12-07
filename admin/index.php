@@ -1,12 +1,11 @@
 <?php
-// Inicio del administrador (resumen del gimnasio)
+// Inicio del administrador: indicadores, ingresos por mes y membresías por vencer.
 $ruta = '../';
 require $ruta . 'config.php';
 require $ruta . 'conexion.php';
 require $ruta . 'includes/soloAdmin.php';
 require $ruta . 'includes/funciones.php';
 
-// Todos los clientes con el último día de acceso que tienen pagado
 $clientes = $pdo->query('SELECT c.id, u.nombre, MAX(m.fecha_fin) AS ultima_fin
                          FROM clientes c
                          JOIN usuarios u ON u.id = c.usuario_id
@@ -30,11 +29,9 @@ foreach ($clientes as $c) {
     }
 }
 
-// Ingresos del mes actual
 $ingresoMes = $pdo->query("SELECT COALESCE(SUM(monto), 0) FROM pagos
                            WHERE fecha_pago >= DATE_FORMAT(CURDATE(), '%Y-%m-01')")->fetchColumn();
 
-// Ingresos de los últimos 6 meses
 $meses = $pdo->query("SELECT DATE_FORMAT(fecha_pago, '%Y-%m') AS mes, SUM(monto) AS total
                       FROM pagos
                       WHERE fecha_pago >= DATE_FORMAT(DATE_SUB(CURDATE(), INTERVAL 5 MONTH), '%Y-%m-01')
@@ -47,7 +44,6 @@ foreach ($meses as $m) {
     }
 }
 
-// Últimos 5 pagos
 $ultimosPagos = $pdo->query('SELECT p.monto, p.metodo, p.fecha_pago, u.nombre, t.nombre AS plan
                              FROM pagos p
                              JOIN membresias m ON m.id = p.membresia_id
